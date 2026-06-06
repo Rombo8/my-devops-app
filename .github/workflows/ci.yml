@@ -30,8 +30,18 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
+      - name: Set short SHA
+        run: echo "SHORT_SHA=${GITHUB_SHA::7}" >> $GITHUB_ENV
+
       - name: Build Docker image
-        run: docker build -t ${{ secrets.DOCKERHUB_USERNAME }}/my-devops-app:latest .
+        run: |
+          docker build \
+            -t ${{ secrets.DOCKERHUB_USERNAME }}/my-devops-app:latest \
+            -t ${{ secrets.DOCKERHUB_USERNAME }}/my-devops-app:${{ env.SHORT_SHA }} .
 
       - name: Push Docker image
-        run: docker push ${{ secrets.DOCKERHUB_USERNAME }}/my-devops-app:latest
+        run: |
+          docker push ${{ secrets.DOCKERHUB_USERNAME }}/my-devops-app:latest
+          docker push ${{ secrets.DOCKERHUB_USERNAME }}/my-devops-app:${{ env.SHORT_SHA }}
+
+
